@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gibbs Reflection</title>
+  <style>
+
+    /* ============================================================
+       APPLE DESIGN SYSTEM
+    ============================================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg-primary:      #f5f5f7;
+      --color-bg-secondary:    #ffffff;
+      --color-text-primary:    #1d1d1f;
+      --color-text-secondary:  #6e6e73;
+      --color-link:            #0066cc;
+      --color-link-hover:      #0077ed;
+      --color-success:         #34c759;
+      --color-border:          #d2d2d7;
+
+      --space-1:   8px;
+      --space-2:  16px;
+      --space-3:  24px;
+      --space-4:  32px;
+      --space-6:  48px;
+      --space-8:  64px;
+      --space-12: 96px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg-primary:    #1d1d1f;
+        --color-bg-secondary:  #2c2c2e;
+        --color-text-primary:  #f5f5f7;
+        --color-text-secondary:#98989d;
+        --color-link:          #2997ff;
+        --color-link-hover:    #59b0ff;
+        --color-border:        #3a3a3c;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      background: var(--color-bg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left:  clamp(var(--space-2), 5vw, var(--space-8));
+      padding-right: clamp(var(--space-2), 5vw, var(--space-8));
+    }
+
+    .reflection-section {
+      background: var(--color-bg-primary);
+      padding: clamp(var(--space-8), 8vw, var(--space-12)) 0;
+    }
+
+    .reflection-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    /* ── INTRO ── */
+    .intro-block {
+      width: min(680px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-secondary);
+      width: fit-content;
+    }
+    .eyebrow-pill span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+    }
+
+    .intro-block h2 {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-text-primary);
+    }
+
+    .intro-block p {
+      font-size: 17px;
+      color: var(--color-text-primary);
+      line-height: 1.65;
+    }
+
+    /* ── STAGE CARD ── */
+    .stage-card {
+      width: min(680px, 100%);
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: none;
+    }
+    .stage-card.active { display: block; }
+
+    /* header band */
+    .card-header {
+      background: var(--color-bg-primary);
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .card-header-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    /* card body */
+    .card-body {
+      background: var(--color-bg-secondary);
+      padding: 28px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    /* ── STEP COUNTER ── */
+    .step-strip {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── STAGE PROMPT ── */
+    .stage-prompt {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      line-height: 1.45;
+    }
+
+    /* ── SENTENCE STARTERS ── */
+    .starters-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .starters-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+    }
+
+    .starters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .starter-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-secondary);
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--color-text-primary);
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+      text-align: left;
+    }
+
+    .starter-pill:hover {
+      border-color: var(--color-link);
+      color: var(--color-link);
+    }
+
+    .starter-pill.tapped {
+      border-color: var(--color-link);
+      background: rgba(0, 102, 204, 0.07);
+      color: var(--color-link);
+    }
+
+    /* ── TEXT AREA ── */
+    .textarea-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      transition: box-shadow 0.15s ease;
+      background: var(--color-bg-primary);
+    }
+
+    .textarea-wrap:focus-within {
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+    }
+
+    .ta-toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 8px 12px;
+      background: var(--color-bg-primary);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    /* extra toolbar actions (end screen) */
+    .ta-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .toolbar-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-secondary);
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .toolbar-action-btn:hover {
+      border-color: var(--color-link);
+      color: var(--color-link);
+    }
+
+    .stage-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 14px;
+      background: var(--color-bg-primary);
+      border: none;
+      outline: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--color-text-primary);
+      resize: none;
+    }
+
+    .stage-textarea::placeholder {
+      color: var(--color-text-secondary);
+      font-weight: 400;
+    }
+
+    /* ── BUTTONS ── */
+    .card-btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    .btn-next {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: var(--color-link);
+      border: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      transition: background 0.15s ease;
+    }
+
+    .btn-next:hover { background: var(--color-link-hover); }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid var(--color-border);
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-back:hover {
+      border-color: var(--color-link);
+      color: var(--color-link);
+    }
+
+    /* ── TRANSITION CARD ── */
+    .transition-card {
+      width: min(480px, 100%);
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 20px;
+      padding: var(--space-4);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      text-align: center;
+    }
+
+    .transition-card.active { display: flex; }
+
+    .transition-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: rgba(52, 199, 89, 0.12);
+      border: 1.5px solid rgba(52, 199, 89, 0.40);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .transition-heading {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--color-text-primary);
+    }
+
+    .transition-body {
+      font-size: 15px;
+      color: var(--color-text-primary);
+      line-height: 1.6;
+      max-width: 340px;
+    }
+
+    .transition-btn-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      width: 100%;
+      margin-top: var(--space-1);
+    }
+
+    /* ── FINAL / END SCREEN ── */
+    .final-card {
+      width: min(680px, 100%);
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .final-card.active { display: block; }
+
+    .final-header {
+      background: var(--color-bg-primary);
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .final-header h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    .final-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .final-body {
+      padding: 28px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── FINAL SECTIONS ── */
+    .final-section {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .final-section:last-of-type { border-bottom: none; }
+
+    .final-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .final-section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .final-edit-btn {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-link);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .final-edit-btn:hover { color: var(--color-link-hover); }
+
+    .final-section-body {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--color-text-primary);
+      white-space: pre-wrap;
+    }
+
+    .final-no-response {
+      color: var(--color-text-secondary);
+      font-style: italic;
+    }
+
+    .save-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .btn-save {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: var(--color-link);
+      border: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      transition: background 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-save:hover:not(:disabled) { background: var(--color-link-hover); }
+
+    .btn-save:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .whats-next {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .whats-next-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .whats-next p {
+      font-size: 15px;
+      color: var(--color-text-primary);
+      line-height: 1.6;
+    }
+
+    .whats-next a {
+      font-size: 15px;
+      color: var(--color-link);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .whats-next a:hover { color: var(--color-link-hover); }
+
+    /* saved state badge */
+    .saved-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a7a3a;
+    }
+
+    .saved-badge.visible { display: flex; }
+
+    /* ── VIEW TRANSITIONS ── */
+    .view {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in { animation: fadeIn 0.3s ease forwards; }
+
+  </style>
+</head>
+<body>
+
+  <section class="reflection-section">
+    <div class="container">
+      <div class="reflection-layout">
+
+        <!-- ── INTRO ── -->
+        <div class="intro-block" id="view-intro">
+          <h2>Take a moment to reflect.</h2>
+        </div>
+
+        <!-- ── STAGE CARD (shared, updated by JS) ── -->
+        <div class="stage-card" id="view-stage">
+          <div class="card-header">
+            <p class="card-header-label" id="stage-header-label">Stage 1 — Description</p>
+            <span class="step-strip" id="step-strip"></span>
+          </div>
+          <div class="card-body">
+
+            <!-- Sentence starters -->
+            <div class="starters-section">
+              <div class="starters-row" id="starters-row">
+                <!-- rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Text area -->
+            <div class="textarea-wrap">
+              <textarea
+                class="stage-textarea"
+                id="stage-textarea"
+                placeholder="Write freely…"
+              ></textarea>
+            </div>
+
+            <!-- Navigation -->
+            <div class="card-btn-row">
+              <button class="btn-back" id="back-btn" onclick="goBack()">Back</button>
+              <button class="btn-next" onclick="advanceFromStage()">Next</button>
+            </div>
+
+          </div>
+        </div><!-- end stage card -->
+
+
+        <!-- ── FINAL SCREEN ── -->
+        <div class="final-card" id="view-final">
+          <div class="final-header">
+            <h3>My reflection</h3>
+            <div class="final-header-actions">
+              <button class="toolbar-action-btn" onclick="copyReflection()">Copy</button>
+              <button class="toolbar-action-btn" onclick="downloadReflection()">Download</button>
+            </div>
+          </div>
+          <div class="final-body">
+
+            <!-- Sections rendered by JS -->
+            <div id="final-sections"></div>
+
+            <!-- Save row -->
+            <div class="save-row" style="margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border);">
+              <button class="btn-back" onclick="goBackToStage6()">Back</button>
+              <div style="display:flex; align-items:center; gap:var(--space-2);">
+                <div class="saved-badge" id="saved-badge">Saved</div>
+                <button class="btn-save" id="save-btn" onclick="saveReflection()">Save to journal</button>
+              </div>
+            </div>
+
+          </div>
+        </div><!-- end final card -->
+
+      </div><!-- end reflection layout -->
+    </div><!-- end container -->
+  </section>
+
+  <script>
+
+    /* ── DATA ── */
+    const stages = [
+      {
+        label:   'What happened?',
+        questions: [
+          'What happened was…',
+          'This took place when…',
+          'The people present were…',
+          'What we did was…',
+          'The outcome of the situation was…',
+          'I was there because…',
+          'What I wanted to happen was…',
+        ],
+        starters: [
+          'During this experience, I…',
+          'The situation involved…',
+          'The key events that occurred were…',
+        ],
+        transition: {
+          heading: 'Description complete',
+          body:    'Good start. Now let\'s explore what you were thinking and feeling at the time.',
+          nextLabel: 'Continue to Feelings',
+        }
+      },
+      {
+        label:   'What were you thinking and feeling?',
+        questions: [
+          'At the time, I was thinking…',
+          'The experience made me feel…',
+          'Before it happened, I was feeling…',
+          'Afterwards, I thought…',
+        ],
+        starters: [
+          'At the time, I felt…',
+          'My initial reaction was…',
+          'Looking back, I now realise I was feeling…',
+        ],
+        transition: {
+          heading: 'Feelings noted',
+          body:    'Now let\'s evaluate what went well and what didn\'t during this experience.',
+          nextLabel: 'Continue to Evaluation',
+        }
+      },
+      {
+        label:   'What was good and bad about the experience?',
+        questions: [
+          'What went well was…',
+          'What didn\'t go well was…',
+          'I handled it well when…',
+          'It could have gone better if…',
+          'Others responded well by…',
+        ],
+        starters: [
+          'What worked well was…',
+          'I found it challenging when…',
+          'The experience was positive in that…',
+        ],
+        transition: {
+          heading: 'Evaluation done',
+          body:    'Next, let\'s make sense of why things unfolded the way they did.',
+          nextLabel: 'Continue to Analysis',
+        }
+      },
+      {
+        label:   'What sense can you make of the situation?',
+        questions: [
+          'Things happened this way because…',
+          'This tells me about myself that…',
+          'I could have approached it differently by…',
+          'What I\'ve learned from this is…',
+          'Others contributed to the outcome by…',
+        ],
+        starters: [
+          'The reason this happened was likely…',
+          'In hindsight, I can see that…',
+          'A key factor that influenced the outcome was…',
+        ],
+        transition: {
+          heading: 'Great analysis',
+          body:    'Now let\'s draw some conclusions from what you\'ve explored so far.',
+          nextLabel: 'Continue to Conclusion',
+        }
+      },
+      {
+        label:   'What else could you have done?',
+        questions: [
+          'The main conclusion I can draw is…',
+          'What I\'ve learned about myself is…',
+          'A skill I need to develop is…',
+          'Something else I could have done was…',
+        ],
+        starters: [
+          'I could have approached this differently by…',
+          'What I learned from this experience is…',
+          'If I could do it again, I would…',
+        ],
+        transition: {
+          heading: 'Almost there',
+          body:    'For the final stage, think about what you\'ll do differently next time.',
+          nextLabel: 'Continue to Action Plan',
+        }
+      },
+      {
+        label:   'If it arose again, what would you do?',
+        questions: [
+          'Next time, I will…',
+          'One step I will take to improve is…',
+          'The support I might need is…',
+          'I\'ll know things have improved when…',
+        ],
+        starters: [
+          'Next time I encounter this, I will…',
+          'To improve, I plan to…',
+          'One concrete step I will take is…',
+        ],
+        transition: {
+          heading: 'Reflection complete',
+          body:    'All 6 stages done. Your full reflection is ready to review and save.',
+          nextLabel: 'See my full reflection',
+        }
+      },
+    ];
+
+    /* ── STATE ── */
+    let currentStage     = 0;
+    let inTransition     = false;
+    let fontSizeIndex    = 1;
+    let finalFontIndex   = 1;
+    const fontSizes      = [13, 15, 18];
+    const stageResponses = new Array(6).fill('');
+
+    /* ── INIT ── */
+    function init() {
+      renderStage(0);
+      showView('stage');
+    }
+
+    function showView(name) {
+      document.getElementById('view-stage').classList.toggle('active', name === 'stage');
+      document.getElementById('view-final').classList.toggle('active', name === 'final');
+
+      const el = document.getElementById('view-' + name);
+      if (el) {
+        el.classList.remove('fade-in');
+        void el.offsetWidth;
+        el.classList.add('fade-in');
+      }
+    }
+
+    /* ── RENDER STAGE ── */
+    function renderStage(index) {
+      currentStage = index;
+      inTransition = false;
+
+      const s = stages[index];
+
+      document.getElementById('stage-header-label').textContent = s.label;
+      document.getElementById('step-strip').innerHTML = buildStepStrip(index, false);
+
+      const startersRow = document.getElementById('starters-row');
+      startersRow.innerHTML = '';
+      s.starters.forEach(text => {
+        const btn = document.createElement('button');
+        btn.className = 'starter-pill';
+        btn.textContent = text;
+        btn.addEventListener('click', () => insertStarter(text, btn));
+        startersRow.appendChild(btn);
+      });
+
+      const ta = document.getElementById('stage-textarea');
+      ta.value = stageResponses[index];
+      ta.style.fontSize = fontSizes[fontSizeIndex] + 'px';
+
+      document.getElementById('back-btn').style.visibility = index === 0 ? 'hidden' : 'visible';
+    }
+
+    function buildStepStrip(activeIndex, allDone) {
+      if (allDone) return '6 of 6';
+      return `${activeIndex + 1} of 6`;
+    }
+
+    /* ── STARTERS ── */
+    function insertStarter(text, btn) {
+      // Mark tapped
+      document.querySelectorAll('.starter-pill').forEach(p => p.classList.remove('tapped'));
+      btn.classList.add('tapped');
+
+      const ta = document.getElementById('stage-textarea');
+      const curVal = ta.value;
+      if (!curVal.trim()) {
+        ta.value = text + ' ';
+      } else {
+        ta.value = curVal.trimEnd() + '\n\n' + text + ' ';
+      }
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      stageResponses[currentStage] = ta.value;
+    }
+
+    /* ── ADVANCE FROM STAGE ── */
+    function advanceFromStage() {
+      stageResponses[currentStage] = document.getElementById('stage-textarea').value;
+
+      if (currentStage < 5) {
+        renderStage(currentStage + 1);
+        showView('stage');
+      } else {
+        renderFinal();
+        showView('final');
+      }
+    }
+
+    /* ── BACK FROM TRANSITION ── */
+    function goBackFromTransition() {
+      renderStage(currentStage);
+      showView('stage');
+    }
+
+    /* ── ADVANCE FROM TRANSITION ── */
+    function advanceFromTransition() {
+      if (currentStage < 5) {
+        renderStage(currentStage + 1);
+        showView('stage');
+      } else {
+        renderFinal();
+        showView('final');
+      }
+    }
+
+    /* ── RENDER FINAL SCREEN ── */
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderFinal() {
+      const container = document.getElementById('final-sections');
+      container.innerHTML = '';
+
+      stages.forEach((stage, i) => {
+        const response = stageResponses[i].trim();
+        const section = document.createElement('div');
+        section.className = 'final-section';
+        section.innerHTML = `
+          <div class="final-section-header">
+            <span class="final-section-label">${stage.label}</span>
+            <button class="final-edit-btn" onclick="editStage(${i})">Edit</button>
+          </div>
+          <p class="final-section-body">${response
+            ? escapeHtml(response)
+            : '<span class="final-no-response">No response entered</span>'
+          }</p>
+        `;
+        container.appendChild(section);
+      });
+
+      document.getElementById('save-btn').disabled    = false;
+      document.getElementById('save-btn').textContent = 'Save to journal';
+      document.getElementById('saved-badge').classList.remove('visible');
+    }
+
+    /* ── EDIT A STAGE FROM FINAL ── */
+    function editStage(index) {
+      renderStage(index);
+      showView('stage');
+    }
+
+    /* ── BACK FROM STAGE ── */
+    function goBack() {
+      stageResponses[currentStage] = document.getElementById('stage-textarea').value;
+      if (currentStage > 0) {
+        renderStage(currentStage - 1);
+        showView('stage');
+      }
+    }
+
+    /* ── BACK FROM FINAL ── */
+    function goBackToStage6() {
+      renderStage(5);
+      showView('stage');
+    }
+
+    /* ── FONT SIZE ── */
+    function changeFontSize(dir) {
+      fontSizeIndex = Math.max(0, Math.min(2, fontSizeIndex + dir));
+      document.getElementById('stage-textarea').style.fontSize = fontSizes[fontSizeIndex] + 'px';
+    }
+
+    function changeFinalFontSize(dir) {
+      finalFontIndex = Math.max(0, Math.min(2, finalFontIndex + dir));
+      document.getElementById('final-textarea').style.fontSize = fontSizes[finalFontIndex] + 'px';
+    }
+
+    /* ── COMPILE TEXT ── */
+    function compileReflectionText() {
+      return stages.map((stage, i) =>
+        stage.label + '\n' + (stageResponses[i].trim() || '(no response entered)')
+      ).join('\n\n');
+    }
+
+    /* ── COPY ── */
+    function copyReflection() {
+      const btn = event.target;
+      navigator.clipboard.writeText(compileReflectionText()).then(() => {
+        btn.textContent = 'Copied';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      });
+    }
+
+    /* ── DOWNLOAD ── */
+    function downloadReflection() {
+      const blob = new Blob([compileReflectionText()], { type: 'text/plain' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = 'my-reflection.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ── SAVE ── */
+    function saveReflection() {
+      const btn = document.getElementById('save-btn');
+      btn.disabled    = true;
+      btn.textContent = 'Saved to journal';
+      document.getElementById('saved-badge').classList.add('visible');
+    }
+
+    /* ── AUTO-SAVE ON INPUT ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('stage-textarea').addEventListener('input', () => {
+        stageResponses[currentStage] = document.getElementById('stage-textarea').value;
+      });
+      init();
+    });
+
+  </script>
+
+</body>
+</html>
